@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+frontend/node_modules/
+frontend/dist/
+backend/node_modules/
+backend/dist/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Logs and local tooling
+*.log
+npm-debug.log*
+.remote-inspect/
+.DS_Store
