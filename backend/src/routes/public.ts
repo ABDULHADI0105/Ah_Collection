@@ -211,8 +211,14 @@ publicRouter.delete("/account/wishlist/:productId", requireAuth("customer"), asy
   } catch (error) { next(error); }
 });
 
-publicRouter.get("/health", (_req, res) => {
-  res.json({ success: true, status: "ok" });
+publicRouter.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ success: true, status: "ok", database: "connected" });
+  } catch (error) {
+    console.error("Database health check failed", error);
+    res.status(503).json({ success: false, status: "error", database: "unavailable" });
+  }
 });
 
 publicRouter.get("/settings", async (_req, res, next) => {

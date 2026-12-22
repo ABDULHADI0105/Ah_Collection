@@ -6,6 +6,12 @@ import { prisma } from "../config/prisma";
 
 export const authRouter = Router();
 
+const accessCookieOptions = {
+  httpOnly: true,
+  sameSite: process.env.NODE_ENV === "production" ? "none" as const : "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+};
+
 const loginSchema = z.object({
   email: z.email(),
   password: z.string().min(8),
@@ -27,7 +33,7 @@ authRouter.post("/admin/login", async (req, res, next) => {
       process.env.JWT_SECRET ?? "",
       { expiresIn: "7d" },
     );
-    res.cookie("accessToken", token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+    res.cookie("accessToken", token, accessCookieOptions);
     res.json({ success: true, data: { token, user: { id: admin.id, email: admin.email, firstName: admin.firstName, role: admin.role.name } } });
   } catch (error) {
     next(error);
@@ -59,7 +65,7 @@ authRouter.post("/customer/register", async (req, res, next) => {
     await prisma.wishlist.create({ data: { customerId: customer.id } });
 
     const token = jwt.sign({ sub: customer.id, type: "customer" }, process.env.JWT_SECRET ?? "", { expiresIn: "7d" });
-    res.cookie("accessToken", token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+    res.cookie("accessToken", token, accessCookieOptions);
     res.status(201).json({ success: true, data: { token, user: { id: customer.id, email: customer.email, firstName: customer.firstName } } });
   } catch (error) {
     next(error);
@@ -74,7 +80,7 @@ authRouter.post("/customer/login", async (req, res, next) => {
       return res.status(401).json({ success: false, message: "Invalid credentials" });
     }
     const token = jwt.sign({ sub: customer.id, type: "customer" }, process.env.JWT_SECRET ?? "", { expiresIn: "7d" });
-    res.cookie("accessToken", token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+    res.cookie("accessToken", token, accessCookieOptions);
     res.json({ success: true, data: { token, user: { id: customer.id, email: customer.email, firstName: customer.firstName } } });
   } catch (error) {
     next(error);
